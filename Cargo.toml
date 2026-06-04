@@ -12,6 +12,7 @@ members = [
     "crates/migration",
     "crates/protocol",
     "crates/runtime",
+    "crates/server",
     "crates/test-init",
     "crates/test-macros",
     "crates/test-utils",

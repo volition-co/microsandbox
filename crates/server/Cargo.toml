@@ -1,0 +1,33 @@
+[package]
+name = "microsandbox-server"
+description = "HTTP API server (`msb-server`) for managing microsandbox sandboxes over a REST API."
+version.workspace = true
+authors.workspace = true
+repository.workspace = true
+license.workspace = true
+edition.workspace = true
+
+[lib]
+name = "microsandbox_server"
+path = "lib/lib.rs"
+
+[[bin]]
+name = "msb-server"
+path = "bin/main.rs"
+
+[dependencies]
+# Enable the SDK's default features (keyring, net, prebuilt) so the server
+# can boot networked sandboxes with bundled runtime assets, matching the
+# language SDKs' configuration.
+microsandbox = { workspace = true, default-features = true }
+microsandbox-image.workspace = true
+anyhow.workspace = true
+axum = "0.7"
+base64.workspace = true
+chrono.workspace = true
+clap.workspace = true
+rand.workspace = true
+serde.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
