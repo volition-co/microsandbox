@@ -1,0 +1,80 @@
+---
+title: API Server
+description: Run a local HTTP control plane for microsandbox resources.
+---
+
+The `msb api-server` command starts a local JSON API for managing sandboxes without shelling out to
+the CLI.
+
+```bash
+msb api-server --bind 127.0.0.1:8080
+```
+
+Set `--token` or `MSB_API_TOKEN` to require `Authorization: Bearer <token>` on API requests.
+
+```bash
+MSB_API_TOKEN=dev-secret msb api-server
+```
+
+## Endpoint families
+
+All endpoints are under `/v1` unless noted.
+
+| Resource | Endpoints |
+| --- | --- |
+| Health | `GET /healthz` |
+| Sandboxes | `GET /sandboxes`, `POST /sandboxes`, `GET /sandboxes/{name}`, `DELETE /sandboxes/{name}` |
+| Lifecycle | `POST /sandboxes/{name}/start`, `POST /sandboxes/{name}/stop`, `POST /sandboxes/{name}/kill` |
+| Execution | `POST /sandboxes/{name}/exec`, `POST /sandboxes/{name}/shell` |
+| Logs and metrics | `GET /sandboxes/{name}/logs`, `GET /sandboxes/{name}/metrics` |
+| Sandbox filesystem | `GET /sandboxes/{name}/fs/read`, `POST /sandboxes/{name}/fs/write`, `GET /sandboxes/{name}/fs/list`, `GET /sandboxes/{name}/fs/stat`, plus mkdir, remove, copy, rename, symlink, readlink, and realpath endpoints |
+| Images | `GET /images`, `GET /images/{reference}`, `DELETE /images/{reference}` |
+| Volumes | `GET /volumes`, `POST /volumes`, `GET /volumes/{name}`, `DELETE /volumes/{name}`, plus volume filesystem read, write, list, remove, and remove_dir endpoints |
+| Snapshots | `GET /snapshots`, `POST /snapshots`, `GET /snapshots/{name}`, `DELETE /snapshots/{name}` |
+
+`POST /v1/sandboxes` accepts the same serialized `SandboxConfig` shape used by the Rust SDK and
+creates the sandbox in detached mode so it survives after the HTTP request completes.
+
+```json
+{
+  "name": "api-demo",
+  "image": {
+    "Oci": {
+      "reference": "python:3.12"
+    }
+  },
+  "cpus": 1,
+  "memory_mib": 1024
+}
+```
+
+`POST /v1/sandboxes/{name}/exec` runs a command on a running sandbox and returns stdout and stderr
+as both lossy UTF-8 strings and base64.
+
+```json
+{
+  "command": "python",
+  "args": ["-c", "print('hello from microsandbox')"],
+  "timeout_ms": 30000
+}
+```
+
+## Runloop comparison
+
+The API shape is modeled after Runloop's Devbox control plane: named resources, JSON lifecycle
+calls, command execution, filesystem access, logs, metrics, and bearer-token authentication.
+
+Runloop currently exposes several features that microsandbox does not support yet:
+
+| Runloop feature | Microsandbox status |
+| --- | --- |
+| Reusable named PTY sessions with a WebSocket byte-stream data plane | Not implemented. Microsandbox supports TTY exec sessions, but not reusable named PTY sessions or a WebSocket bridge. |
+| Async execution resources with status lookup, wait, stdin append, stdout/stderr SSE, and kill by execution ID | Not implemented as API resources. Microsandbox supports synchronous HTTP exec and SDK streaming exec handles. |
+| Idle timers and idle timer reset | Not implemented. Sandbox lifetime is explicit start/stop/remove. |
+| Suspend and resume | Not implemented. Microsandbox supports start and stop, but not VM suspend/resume state preservation. |
+| Tunnels and ephemeral PTY tunnels | Not implemented. Microsandbox supports guest networking and SSH, but the API server does not manage public tunnel resources. |
+| API-managed SSH key creation | Not implemented. Microsandbox has SSH support, but this API does not mint or install keys. |
+| Metadata key/value listing across Devboxes and snapshots | Partially implemented via sandbox labels and snapshot labels, but there are no metadata aggregation endpoints. |
+| Public snapshots, blueprints, agents, objects, scenarios, benchmarks, gateway configs, MCP configs, and hosted secret resources | Not implemented. These are hosted Runloop platform concepts outside the local microsandbox control plane. |
+| Asynchronous disk snapshot status | Not implemented. Microsandbox snapshot creation is synchronous and requires the source sandbox to be stopped. |
+

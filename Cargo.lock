@@ -3183,6 +3183,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "microsandbox-api"
+version = "0.5.4"
+dependencies = [
+ "anyhow",
+ "axum",
+ "base64 0.22.1",
+ "bytes",
+ "chrono",
+ "microsandbox",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.18",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
 name = "microsandbox-cli"
 version = "0.5.4"
 dependencies = [
@@ -3198,6 +3215,7 @@ dependencies = [
  "ipnetwork",
  "libc",
  "microsandbox",
+ "microsandbox-api",
  "microsandbox-image",
  "microsandbox-network",
  "microsandbox-protocol",

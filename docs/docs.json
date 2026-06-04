@@ -176,6 +176,7 @@
             "group": "Configuration",
             "icon": "gear",
             "pages": [
+              "api-server",
               "configuration"
             ]
           }

@@ -17,13 +17,18 @@ path = "lib/lib.rs"
 
 [features]
 default = ["net", "prebuilt", "keyring", "ssh"]
-keyring = ["microsandbox/keyring"]
-prebuilt = ["microsandbox-runtime/prebuilt", "microsandbox/prebuilt"]
-ssh = ["microsandbox/ssh", "dep:russh"]
+keyring = ["microsandbox/keyring", "microsandbox-api/keyring"]
+prebuilt = [
+    "microsandbox-runtime/prebuilt",
+    "microsandbox/prebuilt",
+    "microsandbox-api/prebuilt",
+]
+ssh = ["microsandbox/ssh", "microsandbox-api/ssh", "dep:russh"]
 net = [
     "dep:microsandbox-network",
     "microsandbox-runtime/net",
     "microsandbox/net",
+    "microsandbox-api/net",
     "dep:ipnetwork",
     "dep:thiserror",
 ]
@@ -41,6 +46,7 @@ indicatif.workspace = true
 ipnetwork = { workspace = true, optional = true }
 libc.workspace = true
 microsandbox.workspace = true
+microsandbox-api = { path = "../api", default-features = false }
 microsandbox-image.workspace = true
 microsandbox-network = { workspace = true, optional = true }
 microsandbox-protocol.workspace = true

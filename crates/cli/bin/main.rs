@@ -1,8 +1,10 @@
 //! Entry point for the `msb` CLI binary.
 
 use std::io::IsTerminal;
+use std::net::SocketAddr;
 
 use clap::{CommandFactory, Parser, Subcommand};
+use microsandbox_api::ApiServerConfig;
 use microsandbox_cli::{
     commands::{
         copy, create, exec, image, inspect, install, list, logs, metrics, ps, pull, registry,
@@ -127,6 +129,21 @@ enum Commands {
     /// Manage the msb installation.
     #[command(name = "self")]
     Self_(self_cmd::SelfArgs),
+
+    /// Run the local HTTP API server.
+    ApiServer(ApiServerArgs),
+}
+
+/// Arguments for the local HTTP API server.
+#[derive(Parser)]
+struct ApiServerArgs {
+    /// Address the API server should bind.
+    #[arg(long, default_value = "127.0.0.1:8080")]
+    bind: SocketAddr,
+
+    /// Bearer token required for API requests.
+    #[arg(long)]
+    token: Option<String>,
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -338,6 +355,15 @@ fn run_async_command_anyhow(
             Commands::Install(args) => install::run(args).await,
             Commands::Uninstall(args) => uninstall::run(args).await,
             Commands::Self_(args) => self_cmd::run(args).await,
+            Commands::ApiServer(args) => {
+                microsandbox::sandbox::spawn_reaper();
+                let token = args.token.or_else(|| std::env::var("MSB_API_TOKEN").ok());
+                microsandbox_api::serve(ApiServerConfig {
+                    bind: args.bind,
+                    bearer_token: token,
+                })
+                .await
+            }
         }
     })
 }
