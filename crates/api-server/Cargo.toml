@@ -1,0 +1,34 @@
+[package]
+name = "microsandbox-api-server"
+description = "HTTP API server for managing microsandbox environments."
+version.workspace = true
+authors.workspace = true
+repository.workspace = true
+license.workspace = true
+edition.workspace = true
+
+[lib]
+name = "microsandbox_api_server"
+path = "lib/lib.rs"
+
+[[bin]]
+name = "msb-api"
+path = "bin/main.rs"
+
+[features]
+default = ["net", "prebuilt"]
+prebuilt = ["microsandbox/prebuilt"]
+net = ["microsandbox/net"]
+
+[dependencies]
+anyhow.workspace = true
+axum.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+futures.workspace = true
+microsandbox.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

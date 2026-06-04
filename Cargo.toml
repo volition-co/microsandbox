@@ -2,6 +2,7 @@
 resolver = "3"
 members = [
     "crates/agentd",
+    "crates/api-server",
     "crates/cli",
     "crates/db",
     "crates/filesystem",
@@ -74,6 +75,7 @@ test-utils = { path = "crates/test-utils" }
 # External crates.
 anyhow = "1.0"
 astral-tokio-tar = "0.6"
+axum = { version = "0.8", features = ["ws"] }
 base64 = "0.22"
 async-compression = "0.4"
 bytes = "1.9"
