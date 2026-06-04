@@ -189,6 +189,15 @@ impl Sandbox {
         Self::create_with_mode(config, SpawnMode::Attached, None).await
     }
 
+    /// Create a detached sandbox from a config.
+    ///
+    /// The sandbox process survives after the returned handle is dropped. This is useful for
+    /// long-lived control-plane callers such as API servers that should not tie VM lifetime to an
+    /// individual request handler.
+    pub async fn create_detached(config: SandboxConfig) -> MicrosandboxResult<Self> {
+        Self::create_with_mode(config, SpawnMode::Detached, None).await
+    }
+
     /// Create a sandbox with pull progress reporting.
     ///
     /// Returns a progress handle for per-layer pull events and a task handle
